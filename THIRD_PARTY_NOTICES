@@ -1,0 +1,19 @@
+Shield TV currently contains no copied source files from the projects below. They are listed as implementation and filter-source references for the MVP and must be re-audited before redistribution.
+
+1. uBlock Origin / uAssets
+   https://github.com/uBlockOrigin/uAssets
+   GPL-3.0. The repository contains extended filter syntax that this DNS-only app does not implement.
+
+2. AdGuard DNS filter
+   https://github.com/AdguardTeam/AdGuardSDNSFilter
+   Review the repository's current license and source attribution before bundling generated filter output.
+
+3. DNSNet
+   https://github.com/t895/DNSNet
+   Open-source Android DNS filtering reference. Review its repository license before copying any code.
+
+4. BlockAds Android
+   https://github.com/pass-with-high-score/blockads-android
+   Open-source Android filtering reference. Review its repository license and dependency licenses before copying any code.
+
+All remote filter lists remain the property of their respective authors. Preserve each list's own license, attribution, update metadata, and source URL when enabling it.

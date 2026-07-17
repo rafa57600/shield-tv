@@ -1,0 +1,6 @@
+# Copy this file to android/key.properties and fill in local values.
+# Never commit key.properties or the keystore.
+storeFile=../../shield-tv-release.jks
+keyAlias=shield-tv
+storePassword=REPLACE_ME
+keyPassword=REPLACE_ME
