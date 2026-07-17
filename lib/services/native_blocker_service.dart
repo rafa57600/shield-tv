@@ -33,6 +33,10 @@ class NativeBlockerService {
       return BlockingState(
         status: status,
         blockedQueries: (result?['blockedQueries'] as num?)?.toInt() ?? 0,
+        forwardedQueries: (result?['forwardedQueries'] as num?)?.toInt() ?? 0,
+        upstreamTimeouts: (result?['upstreamTimeouts'] as num?)?.toInt() ?? 0,
+        protectionFailures:
+            (result?['protectionFailures'] as num?)?.toInt() ?? 0,
         ruleCount: (result?['ruleCount'] as num?)?.toInt() ?? 0,
         listCount: (result?['listCount'] as num?)?.toInt() ?? 0,
       );
@@ -67,4 +71,11 @@ class NativeBlockerService {
 
   Future<void> setDiagnosticsEnabled(bool enabled) => _methods
       .invokeMethod<void>('setSettings', {'diagnosticsEnabled': enabled});
+
+  Future<bool> setUpstreams(List<String> upstreams) async {
+    final result = await _methods.invokeMethod<bool>('setSettings', {
+      'upstreams': upstreams,
+    });
+    return result ?? false;
+  }
 }

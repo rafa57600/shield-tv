@@ -75,7 +75,7 @@ class DashboardScreen extends StatelessWidget {
                 const SizedBox(height: 10),
                 Text(
                   running
-                      ? 'DNS protection is active across this device.'
+                      ? 'Full-tunnel protection is active across this device.'
                       : 'Block ad and tracker domains locally — no account, no cloud tunnel.',
                   style: Theme.of(
                     context,
@@ -101,7 +101,7 @@ class DashboardScreen extends StatelessWidget {
                 Row(
                   children: [
                     Text(
-                      'DNS FILTER  •  LOCAL ONLY',
+                      'BLOCKADS ENGINE  •  LOCAL FULL TUNNEL',
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
                         letterSpacing: 1.5,
                         color: Colors.white38,

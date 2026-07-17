@@ -1,6 +1,13 @@
 package com.adblocktv.adblock_tv
 
-class DomainMatcher(private val blocked: Set<String>, private val allowed: Set<String> = emptySet()) {
+class DomainMatcher(blockedRules: Set<String>, allowedRules: Set<String> = emptySet()) {
+    @Volatile private var blocked = blockedRules
+    @Volatile private var allowed = allowedRules
+
+    fun replace(blockedRules: Set<String>, allowedRules: Set<String>) {
+        blocked = blockedRules
+        allowed = allowedRules
+    }
     fun isBlocked(host: String): Boolean {
         var candidate = host.trimEnd('.').lowercase()
         if (matches(allowed, candidate)) return false

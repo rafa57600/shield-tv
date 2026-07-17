@@ -14,6 +14,9 @@ class BlockingState {
     required this.blockedQueries,
     required this.ruleCount,
     required this.listCount,
+    this.forwardedQueries = 0,
+    this.upstreamTimeouts = 0,
+    this.protectionFailures = 0,
     this.error,
   });
 
@@ -28,6 +31,9 @@ class BlockingState {
   final int blockedQueries;
   final int ruleCount;
   final int listCount;
+  final int forwardedQueries;
+  final int upstreamTimeouts;
+  final int protectionFailures;
   final String? error;
 
   bool get isRunning => status == BlockerStatus.running;
@@ -38,6 +44,9 @@ class BlockingState {
         blockedQueries: blockedQueries,
         ruleCount: ruleCount,
         listCount: listCount,
+        forwardedQueries: forwardedQueries,
+        upstreamTimeouts: upstreamTimeouts,
+        protectionFailures: protectionFailures,
         error: error,
       );
 }

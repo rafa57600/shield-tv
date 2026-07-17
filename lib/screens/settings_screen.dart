@@ -82,7 +82,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             const SizedBox(height: 28),
             const Text(
-              'DNS-only filtering cannot remove ads delivered from the same domain as content, and is not a full uBlock Origin browser port.',
+              'Full-tunnel filtering forwards traffic locally through the BlockAds engine. HTTPS cosmetic filtering and same-domain streaming ads are not guaranteed.',
             ),
           ],
         ),

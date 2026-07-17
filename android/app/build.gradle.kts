@@ -27,7 +27,7 @@ android {
 
     defaultConfig {
         applicationId = "com.adblocktv.adblock_tv"
-        minSdk = flutter.minSdkVersion
+        minSdk = 24
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
@@ -53,5 +53,7 @@ android {
 }
 
 dependencies { testImplementation("junit:junit:4.13.2") }
+
+dependencies { implementation(files("libs/tunnel.aar")) }
 
 flutter { source = "../.." }

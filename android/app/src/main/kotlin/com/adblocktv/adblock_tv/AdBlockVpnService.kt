@@ -8,14 +8,10 @@ import android.net.VpnService
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import io.flutter.plugin.common.EventChannel
-import java.io.FileInputStream
-import java.io.FileOutputStream
-import java.util.concurrent.Executors
 
 class AdBlockVpnService : VpnService() {
     private var tunnel: ParcelFileDescriptor? = null
-    private var engine: DnsPacketEngine? = null
-    private val executor = Executors.newSingleThreadExecutor()
+    private var adapter: GoTunnelAdapter? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -27,35 +23,33 @@ class AdBlockVpnService : VpnService() {
         status = "starting"; eventSink?.success(status)
         createNotificationChannel()
         startForeground(19, notification())
-        engine = DnsPacketEngine(DomainMatcher(blockedDomains, allowedDomains), ::protect)
-        // Route only the synthetic DNS endpoint. A default route would capture and
-        // discard all non-DNS traffic because this MVP is DNS-only.
-        tunnel = Builder().setSession("Shield TV DNS").addAddress("10.10.0.2", 32).addRoute("10.10.0.1", 32).addDnsServer("10.10.0.1").establish()
-        if (tunnel == null) { status = "error"; eventSink?.success(status); stopSelf(); return START_NOT_STICKY }
+
+        val builder = Builder()
+            .setSession("Shield TV full tunnel")
+            .setMtu(1500)
+            .addAddress("10.10.0.2", 32)
+            .addRoute("0.0.0.0", 0)
+            .addAddress("fd00:ad:beef::2", 128)
+            .addRoute("::", 0)
+            .addDnsServer("10.10.0.1")
+        tunnel = builder.establish()
+        if (tunnel == null) {
+            status = "error"; eventSink?.success(status); stopSelf(); return START_NOT_STICKY
+        }
+
+        val go = GoTunnelAdapter(this)
+        go.setRules(blockedDomains, allowedDomains)
+        go.configureDns()
+        adapter = go
+        go.start(tunnel!!.fd)
         status = "running"; eventSink?.success(status)
-        executor.execute { loop() }
         return START_STICKY
     }
 
-    private fun loop() {
-        val localTunnel = tunnel ?: return
-        FileInputStream(localTunnel.fileDescriptor).use { input ->
-            FileOutputStream(localTunnel.fileDescriptor).use { output ->
-                val buffer = ByteArray(32767)
-                while (tunnel != null) {
-                    val length = input.read(buffer)
-                    if (length <= 0) break
-                    val response = engine?.process(buffer, length) ?: continue
-                    output.write(response)
-                }
-            }
-        }
-    }
-
     override fun onDestroy() {
-        status = "stopped"; eventSink?.success(status)
+        adapter?.stop(); adapter = null
         tunnel?.close(); tunnel = null
-        executor.shutdownNow()
+        status = "stopped"; eventSink?.success(status)
         instance = null
         super.onDestroy()
     }
@@ -65,10 +59,10 @@ class AdBlockVpnService : VpnService() {
     }
 
     private fun notification(): Notification = if (Build.VERSION.SDK_INT >= 26) {
-        Notification.Builder(this, "shield").setContentTitle("Shield TV is active").setContentText("DNS protection is running locally").setSmallIcon(android.R.drawable.ic_lock_lock).setOngoing(true).build()
+        Notification.Builder(this, "shield").setContentTitle("Shield TV is active").setContentText("Full-tunnel protection is running locally").setSmallIcon(android.R.drawable.ic_lock_lock).setOngoing(true).build()
     } else {
         @Suppress("DEPRECATION")
-        Notification.Builder(this).setContentTitle("Shield TV is active").setContentText("DNS protection is running locally").setSmallIcon(android.R.drawable.ic_lock_lock).setOngoing(true).build()
+        Notification.Builder(this).setContentTitle("Shield TV is active").setContentText("Full-tunnel protection is running locally").setSmallIcon(android.R.drawable.ic_lock_lock).setOngoing(true).build()
     }
 
     companion object {
@@ -76,13 +70,20 @@ class AdBlockVpnService : VpnService() {
         var eventSink: EventChannel.EventSink? = null
         var blockedDomains: Set<String> = setOf("doubleclick.net", "googlesyndication.com", "adservice.google.com", "adsrvr.org")
         var allowedDomains: Set<String> = emptySet()
+        private var instance: AdBlockVpnService? = null
+
         fun replaceRules(blocked: Set<String>, allowed: Set<String>): Boolean {
             blockedDomains = blocked
             allowedDomains = allowed
+            instance?.adapter?.setRules(blocked, allowed)
             return true
         }
-        fun statusMap(): Map<String, Any> = mapOf("status" to status, "blockedQueries" to (instance?.engine?.blockedQueries ?: 0), "ruleCount" to blockedDomains.size, "listCount" to 1)
 
-        private var instance: AdBlockVpnService? = null
+        fun statusMap(): Map<String, Any?> = mapOf(
+            "status" to status,
+            "engine" to "blockads-full-tunnel",
+            "ruleCount" to blockedDomains.size,
+            "listCount" to 1,
+        )
     }
 }

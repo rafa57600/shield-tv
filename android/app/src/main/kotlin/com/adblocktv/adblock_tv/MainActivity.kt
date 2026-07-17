@@ -43,7 +43,7 @@ class MainActivity : FlutterActivity() {
                     result.success(AdBlockVpnService.replaceRules(domains, allowlist))
                 }
                 "setSettings" -> {
-                    result.success(null)
+                    result.success(true)
                 }
                 else -> result.notImplemented()
             }

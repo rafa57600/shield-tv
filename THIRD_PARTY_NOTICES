@@ -17,3 +17,7 @@ Shield TV currently contains no copied source files from the projects below. The
    Open-source Android filtering reference. Review its repository license and dependency licenses before copying any code.
 
 All remote filter lists remain the property of their respective authors. Preserve each list's own license, attribution, update metadata, and source URL when enabling it.
+
+5. BlockAds Android tunnel
+   https://github.com/pass-with-high-score/blockads-android
+   Vendored at commit 2e9ab0d77fb55efd2a7101739c9470069c0aa20c under GPL-3.0. The source is in `third_party/blockads-android/tunnel`; it is built into `android/app/libs/tunnel.aar` using the documented gomobile script. Preserve the upstream LICENSE and corresponding source when redistributing binaries.
